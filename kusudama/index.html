@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ウルトララーニング株式会社 創立5周年。くす玉をクリックして割ってください。">
+<meta property="og:title" content="祝 創立5周年 ウルトララーニング株式会社">
+<meta property="og:description" content="くす玉をクリックすると割れます。">
+<meta property="og:type" content="website">
+<style>
+  html, body { margin: 0; }
+  body { font: 14px system-ui, sans-serif; }
+</style>
+<meta charset="utf-8">
+<title>5周年くす玉</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* Layout: one 16:9 stage holding the classroom photo. The kusudama hangs dead
+   centre, the witch stands bottom-right and holds the cord; clicking her pulls
+   it. Controls sit under the stage. */
+:root {
+  --paper: #fdf7ef;
+  --ink: #4a3540;
+  --muted: #8a7480;
+  --gold: #d6a43e;
+  --gold-deep: #b8862c;
+  --pink: #e8637c;
+  --pink-soft: #f7a0c0;
+  --card: #fffdf8;
+  --line: #e6d7c6;
+  --red: #a62138;
+  --red-deep: #7d1428;
+  --red-dark: #55091a;
+  --cream-hi: #ffeec4;
+  --display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #241c22; --ink: #f3e7ee; --muted: #b7a2ae;
+    --card: #332731; --line: #4b3a46; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #241c22; --ink: #f3e7ee; --muted: #b7a2ae;
+  --card: #332731; --line: #4b3a46; color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  margin: 0;
+}
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- stage ---------- */
+.stage {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 10px 34px rgba(90, 60, 70, .22);
+  background: #f6efe0 center/cover no-repeat;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage img { display: block; position: absolute; }
+.photo { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.cord {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: .45%;
+  min-width: 3px;
+  height: 22%;
+  background: #b07e3a;
+  transform: translateX(-50%);
+  transition: opacity .5s ease;
+}
+svg.pull { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .4s ease; }
+
+/* the closed ball and its two halves share one box, so one origin pivots both */
+.kusu {
+  position: absolute;
+  left: 50%;
+  top: 21.5%;
+  width: 21%;
+  aspect-ratio: 512 / 664;
+  transform: translateX(-50%);
+  transform-origin: 50% 8%;
+}
+.kusu img { left: 0; top: 0; width: 100%; }
+.half { aspect-ratio: 1; transform-origin: 50% 15.86%; opacity: 0; }
+.swing .ball { opacity: 0; }
+.swing .half { opacity: 1; transition: transform .85s cubic-bezier(.22, 1.1, .36, 1); }
+.swing .half-l { transform: rotate(-112deg) translateY(2%); }
+.swing .half-r { transform: rotate(112deg) translateY(2%); }
+
+.tug { animation: tug .2s ease-in-out 2; }
+@keyframes tug {
+  0%, 100% { transform: translateX(-50%) rotate(0) }
+  50% { transform: translateX(-50%) rotate(5deg) translateY(1.5%) }
+}
+.sway { animation: sway 3.4s ease-in-out infinite; }
+@keyframes sway {
+  0%, 100% { transform: translateX(-50%) rotate(-1.6deg) }
+  50% { transform: translateX(-50%) rotate(1.6deg) }
+}
+
+/* ---------- the girl: the thing you click ---------- */
+/* the box needs a real width: the viewer's reset applies img{max-width:100%},
+   and against a shrink-to-fit box of zero width that collapses her to nothing */
+.girl {
+  position: absolute;
+  right: 9%;
+  bottom: 0;
+  height: 60%;
+  width: 15.6%;            /* 60% of 941 * 0.4619 aspect, over 1672 */
+  cursor: pointer;
+}
+/* the filter lives on the image, not on the animated wrapper: a filtered layer
+   that is also being transformed gets rasterised soft */
+.girl img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity .09s linear;
+  filter: saturate(1.12) contrast(1.06) drop-shadow(0 6px 14px rgba(80, 50, 60, .32));
+}
+.girl img.on { opacity: 1; }
+.girl::after {
+  content: "";
+  position: absolute;
+  inset: 6% 0 0 0;
+  border-radius: 50% 50% 14% 14%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 120, .5), transparent 68%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+.girl:hover::after, .girl:focus-visible::after { opacity: 1 }
+.breathe { animation: breathe 3.2s ease-in-out infinite }
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-.9%) }
+}
+.heave { animation: heave .2s ease-in-out 2 }
+@keyframes heave {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(2.2%) }
+}
+.bounce { animation: bounce .62s cubic-bezier(.3, 1.4, .5, 1) 2 }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) }
+  35% { transform: translateY(-4.5%) }
+}
+
+canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+
+/* ---------- banner and bouquets ---------- */
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 34%;
+  translate: -50% 0;
+  background:
+    linear-gradient(180deg, var(--red) 0%, var(--red-deep) 58%, var(--red-dark) 100%);
+  border: 4px solid var(--gold);
+  outline: 3px solid var(--red-dark);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(60, 20, 30, .42), inset 0 0 0 3px rgba(255, 238, 196, .45);
+  padding: 1.9% 3.2%;
+  text-align: center;
+  opacity: 0;
+  scale: 1 0;
+  transform-origin: top center;
+  pointer-events: none;
+}
+.banner.show { animation: unroll .72s cubic-bezier(.2, 1.5, .4, 1) forwards }
+@keyframes unroll {
+  0% { opacity: 1; scale: 1 0 }
+  70% { opacity: 1; scale: 1 1.06 }
+  100% { opacity: 1; scale: 1 1 }
+}
+/* white type knocked out of the crimson with a hard dark edge, as on the sign */
+.banner .big, .banner .co {
+  color: #fff;
+  text-shadow:
+    2px 2px 0 var(--red-dark), -2px 2px 0 var(--red-dark),
+    2px -2px 0 var(--red-dark), -2px -2px 0 var(--red-dark),
+    0 3px 0 var(--red-dark), 0 6px 12px rgba(40, 8, 16, .5);
+}
+.banner .big {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(15px, 2.45vw, 37px);
+  letter-spacing: .03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.banner .co {
+  margin: .14em 0 0;
+  font-weight: 700;
+  font-size: clamp(10px, 1.62vw, 24px);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+/* the blooms sit in the lower 60% of the viewBox, so the box starts well above
+   the banner and the bouquets are painted after it, propped against the sign */
+.bouquet {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 120 / 150;
+  top: 32%;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 9px rgba(60, 20, 30, .42));
+}
+.bq-l { left: 28.5% }
+.bq-r { left: 59.5%; scale: -1 1 }
+.bouquet.show { animation: pop-in .6s cubic-bezier(.2, 1.6, .4, 1) .18s forwards }
+@keyframes pop-in {
+  0% { opacity: 0; translate: 0 18%; rotate: -14deg }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg }
+}
+
+/* ---------- gold frame that lights up once the ball is open ---------- */
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false }
+
+.goldframe {
+  --ang: 0deg;                       /* also the fallback where @property is absent */
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  padding: 1.15%;                    /* the ring's thickness */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+  background: conic-gradient(from var(--ang),
+    #8a5f12, #e6c268, #fff6d4, #d6a43e, #a8781f, #f3dc9a, #fff6d4, #c89a35, #8a5f12);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.goldframe.show { opacity: 1; animation: turn-gold 5.5s linear infinite }
+@keyframes turn-gold { to { --ang: 360deg } }
+
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  /* kept tight to the frame: a wide inset glow washes out whatever stands near
+     the edge, and the girl stands right there */
+  box-shadow: inset 0 0 22px rgba(255, 214, 122, .42), inset 0 0 7px rgba(255, 242, 206, .6);
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.glow.show { opacity: 1 }
+
+.sparkles { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease }
+.sparkles.show { opacity: 1 }
+.sparkles svg {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: #fff6d6;
+  filter: drop-shadow(0 0 6px rgba(255, 201, 88, .95));
+  animation: twinkle 1.9s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; scale: .3; rotate: 0deg }
+  50% { opacity: 1; scale: 1; rotate: 40deg }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goldframe.show { animation: none }
+  .sparkles svg { animation: none; opacity: .9; scale: .8 }
+}
+
+/* sits to the right of her hat and is itself the button */
+/* the boy's raised arms: a patch drawn over his square of the photo */
+.boy {
+  position: absolute;
+  left: 12.86%;                        /* 215 / 1672 */
+  top: 59.51%;                         /* 560 / 941  */
+  width: 17.64%;                       /* 295 / 1672 */
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.boy.show { opacity: 1; animation: boy-hop .55s cubic-bezier(.3, 1.4, .5, 1) 2 }
+@keyframes boy-hop {
+  0%, 100% { translate: 0 0 }
+  35% { translate: 0 -3.5% }
+}
+@media (prefers-reduced-motion: reduce) { .boy.show { animation: none } }
+
+.hint {
+  position: absolute;
+  right: .8%;
+  top: 42.5%;
+  background: rgba(255, 253, 248, .96);
+  border: 3px solid var(--pink-soft);
+  color: var(--pink);
+  font-weight: 700;
+  font-size: clamp(10px, 1.5vw, 21px);
+  padding: .35em .9em;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(90, 60, 70, .2);
+  animation: nudge 1.4s ease-in-out infinite;
+  cursor: pointer;
+}
+.hint::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  margin-top: -9px;
+  border: 9px solid transparent;
+  border-right-color: var(--pink-soft);
+}
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); opacity: .92 }
+  50% { transform: translateX(-7px); opacity: 1 }
+}
+.gone { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s ease }
+
+/* ---------- controls ---------- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
+button, select {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+button.primary { background: var(--pink); border-color: var(--pink); color: #fff }
+button:focus-visible, select:focus-visible, .girl:focus-visible, .hint:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+label { font-size: 14px; font-weight: 700; color: var(--muted) }
+.note { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted) }
+
+@media (prefers-reduced-motion: reduce) {
+  .sway, .breathe, .hint, .bounce, .heave, .tug { animation: none !important }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <img class="photo" src="bg.jpg" alt="ウルトララーニング教室のマップ">
+
+    <div class="cord" id="cord"></div>
+    <svg class="pull" id="pull" aria-hidden="true">
+      <path id="pullpath" fill="none" stroke="#c45c76" stroke-width="4" stroke-linecap="round"></path>
+      <circle id="pullknot" r="7" fill="#d6a43e"></circle>
+    </svg>
+
+    <div class="kusu sway" id="kusu">
+      <img class="ball" src="ball.png" alt="くす玉">
+      <img class="half half-l" src="half_l.png" alt="">
+      <img class="half half-r" src="half_r.png" alt="">
+    </div>
+
+    <div class="girl breathe" id="girl" role="button" tabindex="0" aria-label="女の子をクリックしてくす玉を割る">
+      <img id="g-idle" class="on" src="girl_idle.webp" alt="魔女の女の子">
+      <img id="g-pull" src="girl_pull.webp" alt="">
+      <img id="g-cheer" src="girl_cheer.webp" alt="">
+    </div>
+
+    <canvas class="fx" id="fx"></canvas>
+
+    <div class="banner" id="banner">
+      <h2 class="big">祝　創立5周年</h2>
+      <p class="co">ウルトララーニング株式会社</p>
+    </div>
+
+    <svg class="bouquet bq-l" id="bq-l" viewBox="0 0 120 150" aria-hidden="true"></svg>
+    <svg class="bouquet bq-r" id="bq-r" viewBox="0 0 120 150" aria-hidden="true"></svg>
+    <img class="boy" id="boy" src="boy_banzai.png" alt="">
+    <div class="glow" id="glow"></div>
+    <div class="goldframe" id="goldframe"></div>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="hint" id="hint" role="button" tabindex="0"
+         aria-label="クリックしてくす玉を割る">クリック</div>
+  </div>
+
+  <audio id="crowd" src="crowd.mp3" preload="auto"></audio>
+
+  <div class="bar">
+    <button class="primary" id="again" type="button">もう一度</button>
+  </div>
+  <p class="note">「クリック」か女の子を押すと、紐を引いてくす玉が割れます。拍手と歓声が鳴ります。</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), kusu = $("kusu"), cord = $("cord"), girl = $("girl");
+  const banner = $("banner"), hint = $("hint"), cv = $("fx");
+  const shine = [$("goldframe"), $("glow"), $("sparkles")];
+  const pullSvg = $("pull"), pullPath = $("pullpath"), pullKnot = $("pullknot");
+  const bqs = [$("bq-l"), $("bq-r")];
+  const ctx = cv.getContext("2d");
+  const poses = { idle: $("g-idle"), pull: $("g-pull"), cheer: $("g-cheer") };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COLORS = ["#ff96be", "#ffd278", "#ffffff", "#c6b0ec", "#a0d6c4",
+                  "#ff788c", "#fae8aa", "#b0cef5"];
+  // where her fingertips sit inside the girl image, measured off the 3D render
+  const HAND = { idle: [0.158, 0.272], pull: [0.0794, 0.7153] };
+
+  /* ---------- bouquets at the banner's top corners ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  function buildBouquet(svg) {
+    const add = (tag, attrs) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      svg.appendChild(e);
+    };
+    add("path", { d: "M60 140 L40 92 M60 140 L60 86 M60 140 L80 94 M60 140 L26 104 M60 140 L94 106",
+                  stroke: "#6fa86a", "stroke-width": 4.5, fill: "none", "stroke-linecap": "round" });
+    [[32, 112, -30, "#7cb877"], [90, 115, 30, "#7cb877"], [60, 104, -8, "#8ec489"]]
+      .forEach(([x, y, r, c]) =>
+        add("ellipse", { cx: x, cy: y, rx: 14, ry: 7.3, fill: c, transform: `rotate(${r} ${x} ${y})` }));
+    const PETALS = [[0, -9.5], [9, -2.9], [5.6, 7.7], [-5.6, 7.7], [-9, -2.9]];
+    [[26, 100, "#f7a0c0", "#fff3c4"], [94, 102, "#fff3c4", "#e8637c"],
+     [40, 86, "#ffd0e2", "#e8637c"], [80, 86, "#fffdf8", "#f7a0c0"],
+     [60, 100, "#f7a0c0", "#fff3c4"], [60, 76, "#e8637c", "#fff3c4"]]
+      .forEach(([bx, by, petal, core]) => {
+        PETALS.forEach(([dx, dy]) => add("circle", { cx: bx + dx, cy: by + dy, r: 7.4, fill: petal }));
+        add("circle", { cx: bx, cy: by, r: 3.7, fill: core });
+      });
+    add("path", { d: "M37 116 L83 116 L71 148 L49 148 Z", fill: "#fffdf8",
+                  stroke: "#d6a43e", "stroke-width": 3, "stroke-linejoin": "round" });
+    add("path", { d: "M44 127 L76 127", stroke: "#e8637c", "stroke-width": 6, "stroke-linecap": "round" });
+    add("path", { d: "M60 127 L47 116 L51 131 Z", fill: "#e8637c" });
+    add("path", { d: "M60 127 L73 116 L69 131 Z", fill: "#e8637c" });
+    add("circle", { cx: 60, cy: 127, r: 4.3, fill: "#d6a43e" });
+  }
+
+  /* ---------- sparkles strung along the gold frame ---------- */
+  const STAR = "M10 0 C11.1 7 13 8.9 20 10 C13 11.1 11.1 13 10 20 "
+             + "C8.9 13 7 11.1 0 10 C7 8.9 8.9 7 10 0 Z";
+  function buildSparkles(n) {
+    const box = $("sparkles");
+    for (let i = 0; i < n; i++) {
+      // walk the perimeter, then pull each point onto the middle of the ring
+      const t = ((i + 0.5 + (Math.random() - .5) * .8) / n) * 4;
+      let x, y;
+      if (t < 1) { x = t; y = 0; }
+      else if (t < 2) { x = 1; y = t - 1; }
+      else if (t < 3) { x = 3 - t; y = 1; }
+      else { x = 0; y = 4 - t; }
+      const s = document.createElementNS(NS, "svg");
+      s.setAttribute("viewBox", "0 0 20 20");
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", STAR);
+      s.appendChild(p);
+      s.style.left = ((0.006 + x * 0.988) * 100).toFixed(2) + "%";
+      s.style.top = ((0.0105 + y * 0.979) * 100).toFixed(2) + "%";
+      s.style.width = (1.3 + Math.random() * 1.5).toFixed(2) + "%";
+      s.style.animationDelay = (Math.random() * 1.9).toFixed(2) + "s";
+      s.style.animationDuration = (1.5 + Math.random() * 1.1).toFixed(2) + "s";
+      box.appendChild(s);
+    }
+  }
+
+  /* ---------- sizing ---------- */
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawCord();
+  }
+
+  /* ---------- the cord from the ball to her hand ---------- */
+  let cordAt = 0;                       // 0 = arm up and slack, 1 = yanked down
+  function drawCord() {
+    const sr = stage.getBoundingClientRect();
+    const kr = kusu.getBoundingClientRect();
+    const gr = poses.idle.getBoundingClientRect();
+    if (!kr.width || !gr.width) return;
+    const rad = kr.width * 190 / 512;
+    const cx = kr.left - sr.left + kr.width / 2;
+    const cy = kr.top - sr.top + kr.height * (66 + 190) / 664;
+    const ax = cx + rad * 0.56, ay = cy + rad * 0.80;
+    const fx = HAND.idle[0] + (HAND.pull[0] - HAND.idle[0]) * cordAt;
+    const fy = HAND.idle[1] + (HAND.pull[1] - HAND.idle[1]) * cordAt;
+    const hx = gr.left - sr.left + gr.width * fx;
+    const hy = gr.top - sr.top + gr.height * fy;
+    const sag = (1 - cordAt) * 0.16 + 0.02;
+    const mx = (ax + hx) / 2, my = (ay + hy) / 2 + Math.hypot(hx - ax, hy - ay) * sag;
+    pullPath.setAttribute("d", `M ${ax} ${ay} Q ${mx} ${my} ${hx} ${hy}`);
+    pullKnot.setAttribute("cx", hx);
+    pullKnot.setAttribute("cy", hy);
+    pullKnot.setAttribute("r", Math.max(4, kr.width * 0.028));
+    pullPath.setAttribute("stroke-width", Math.max(2.5, kr.width * 0.016));
+  }
+
+  function tween(from, to, ms, done) {
+    const t0 = performance.now();
+    (function step(now) {
+      const u = Math.min(1, (now - t0) / ms);
+      cordAt = from + (to - from) * (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+      drawCord();
+      if (u < 1) requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+
+  /* ---------- crowd: a pre-rendered hall of applause and cheering -------- */
+  const snd = document.getElementById("crowd");
+
+  function playCrowd() {
+    if (!snd) return;
+    try {
+      snd.currentTime = 0;
+      const p = snd.play();
+      if (p) p.catch(() => { /* the browser wants a gesture; the next click has one */ });
+    } catch (e) { /* nothing to do if audio is unavailable */ }
+  }
+
+  function stopCrowd() {
+    if (!snd) return;
+    try { snd.pause(); snd.currentTime = 0; } catch (e) { /* already stopped */ }
+  }
+
+
+  /* ---------- confetti and tapes ---------- */
+  let parts = [], tapes = [], t0 = 0, raf = 0, rainTick = 0;
+
+  function spawnBurst() {
+    const bx = W * 0.5, by = H * 0.34;
+    parts = [];
+    const n = calm ? 90 : 300;
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (2 + Math.random() * 9) * (W / 1000);
+      parts.push({
+        x: bx + (Math.random() - .5) * 20, y: by + (Math.random() - .5) * 20,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - Math.random() * 3,
+        sp: Math.random() * 6.3, sv: (Math.random() - .5) * .5,
+        w: (4 + Math.random() * 7) * (W / 1000) * 1.6,
+        h: (6 + Math.random() * 10) * (W / 1000) * 1.6,
+        c: COLORS[(Math.random() * COLORS.length) | 0], ph: Math.random() * 6.3,
+      });
+    }
+    tapes = [];
+    const m = calm ? 10 : 26;
+    for (let i = 0; i < m; i++) {
+      tapes.push({
+        x: bx + (Math.random() - .5) * W * 0.17,
+        drift: (Math.random() - .5) * W * 0.16,
+        len: H * (0.35 + Math.random() * 0.6),
+        amp: (3 + Math.random() * 9) * (W / 1000) * 1.6,
+        fq: .016 + Math.random() * .028,
+        ph: Math.random() * 6.3,
+        c: COLORS[(Math.random() * COLORS.length) | 0],
+        wd: (2 + Math.random() * 3) * (W / 1000) * 1.6,
+      });
+    }
+  }
+
+  function rain(n) {
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * W, y: -20 - Math.random() * 60,
+        vx: (Math.random() - .5) * 1.2, vy: .8 + Math.random() * 1.8,
+        sp: Math.random() * 6.3, sv: (Math.random() - .5) * .4,
+        w: (4 + Math.random() * 6) * (W / 1000) * 1.6,
+        h: (6 + Math.random() * 9) * (W / 1000) * 1.6,
+        c: COLORS[(Math.random() * COLORS.length) | 0], ph: Math.random() * 6.3,
+      });
+    }
+  }
+
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    const by = H * 0.30;
+    const g = 1 - Math.pow(1 - Math.min(1, t / .75), 2.4);
+    ctx.lineCap = "round";
+    for (const s of tapes) {
+      const L = s.len * g;
+      ctx.beginPath();
+      ctx.strokeStyle = s.c;
+      ctx.lineWidth = s.wd;
+      const steps = Math.max(6, (L / 14) | 0);
+      for (let i = 0; i <= steps; i++) {
+        const u = L * i / steps, k = u / s.len;
+        const x = s.x + s.drift * k + s.amp * Math.sin(u * s.fq + s.ph + t * 1.1);
+        if (i === 0) ctx.moveTo(x, by + u); else ctx.lineTo(x, by + u);
+      }
+      ctx.stroke();
+    }
+    const grav = .42 * (H / 1000) * 1.6;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy = Math.min(p.vy + grav, 11 * (H / 1000) * 1.6);
+      p.vx *= .985; p.vy *= .99;
+      p.x += p.vx + 1.2 * Math.sin(t * 2.4 + p.ph);
+      p.y += p.vy;
+      p.sp += p.sv;
+      if (p.y > H + 50 || p.x < -90 || p.x > W + 90) { parts.splice(i, 1); continue; }
+      const hw = Math.max(.6, p.w * Math.abs(Math.cos(p.sp))) / 2;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.sp * .33);
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = .82 + .18 * Math.abs(Math.cos(p.sp));
+      ctx.fillRect(-hw, -p.h / 2, hw * 2, p.h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (!calm && t > .7 && t < 14 && ++rainTick % 3 === 0) rain(3);
+    if (parts.length || t < 15) raf = requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, W, H);
+  }
+
+  /* ---------- the sequence ---------- */
+  let open = false;
+  const pose = (name) => {
+    for (const k in poses) poses[k].classList.toggle("on", k === name);
+  };
+
+  function burst() {
+    kusu.classList.remove("tug");
+    kusu.classList.add("swing");
+    cord.style.opacity = "0";
+    pullSvg.style.opacity = "0";
+    playCrowd();
+    spawnBurst();
+    cancelAnimationFrame(raf);
+    t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+    setTimeout(() => { pose("cheer"); girl.classList.add("bounce"); }, 140);
+    shine.forEach((e) => e.classList.add("show"));
+    setTimeout(() => document.getElementById("boy").classList.add("show"), 120);
+    setTimeout(() => {
+      banner.classList.add("show");
+      bqs.forEach((b) => b.classList.add("show"));
+    }, 350);
+  }
+
+  function pop() {
+    if (open) return;
+    open = true;
+    hint.classList.add("gone");
+    kusu.classList.remove("sway");
+    girl.classList.remove("breathe");
+    pose("pull");
+    if (calm) { cordAt = 1; drawCord(); burst(); return; }
+    girl.classList.add("heave");
+    kusu.classList.add("tug");
+    // two visible yanks on the cord before the ball gives way
+    tween(0, 1, 150, () => tween(1, .55, 110, () => tween(.55, 1, 120, burst)));
+  }
+
+  function reset() {
+    open = false;
+    cancelAnimationFrame(raf);
+    stopCrowd();
+    parts = []; tapes = [];
+    ctx.clearRect(0, 0, W, H);
+    kusu.classList.remove("swing", "tug");
+    kusu.classList.add("sway");
+    girl.classList.remove("bounce", "heave");
+    girl.classList.add("breathe");
+    banner.classList.remove("show");
+    bqs.forEach((b) => b.classList.remove("show"));
+    shine.forEach((e) => e.classList.remove("show"));
+    document.getElementById("boy").classList.remove("show");
+    cord.style.opacity = "1";
+    pullSvg.style.opacity = "1";
+    hint.classList.remove("gone");
+    pose("idle");
+    cordAt = 0;
+    drawCord();
+  }
+
+  [girl, hint].forEach((el) => {
+    el.addEventListener("click", pop);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pop(); }
+    });
+  });
+  $("again").addEventListener("click", reset);
+
+  bqs.forEach(buildBouquet);
+  buildSparkles(34);
+  resize();
+  new ResizeObserver(resize).observe(stage);
+  // the cord hangs off image geometry, so redraw once the art has decoded
+  Promise.all(Object.values(poses).map((i) => i.decode().catch(() => {})))
+    .then(drawCord);
+  addEventListener("load", drawCord);
+})();
+</script>
+
+</body>
+</html>
