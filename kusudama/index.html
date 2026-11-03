@@ -180,6 +180,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
   position: absolute;
   left: 50%;
   top: 55%;
+  /* border-box, or the padding and borders widen the sign past the boy's layer
+     and his cream backing clips its bottom-left corner */
+  box-sizing: border-box;
   width: 34%;
   translate: -50% 0;
   background:
